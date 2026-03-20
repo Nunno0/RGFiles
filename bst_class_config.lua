@@ -8,7 +8,7 @@ local Casting   = require("utils.casting")
 local Logger    = require("utils.logger")
 
 return {
-    _version              = "(CUSTOM) Source: 1.6 - EQ Might",
+    _version              = "1.6 - EQ Might",
     _author               = "Derple, Algar",
     ['Modes']             = {
         'DPS',
@@ -133,7 +133,6 @@ return {
         },
         ['PetGrowl'] = {
             "Growl of the Panther",
-			"Growl of the Leopard",
         },
         ['PetDamageProc'] = {
             "Spirit of Shoru",
@@ -217,6 +216,11 @@ return {
         ['BiteNuke'] = {
             "Bite of the Empress",
         },
+		["HasteBuff"] = {
+            -- Haste Buff - 26 - 64
+            "Celerity",
+            "Alacrity",
+        },
     },
     ['HealRotationOrder'] = {
         { -- configured as a backup healer, will not cast in the mainpoint
@@ -257,15 +261,6 @@ return {
             targetId = function(self) return Casting.GetBuffableIDs() end,
             cond = function(self, combat_state)
                 return combat_state == "Downtime" and Casting.OkayToBuff()
-            end,
-        },
-		{
-            name = 'CombatBuff',
-            state = 1,
-            steps = 1,
-            targetId = function(self) return Casting.GetBuffableIDs() end,
-            cond = function(self, combat_state)
-                return combat_state == "Combat" and Core.OkayToNotHeal()
             end,
         },
         { --Pet Buffs if we have one, timer because we don't need to constantly check this
@@ -597,7 +592,6 @@ return {
                     end
                 end,
             },
-			
         },
         ['Weaves']    = {
             {
@@ -655,24 +649,6 @@ return {
                     return Casting.GroupBuffCheck(spell, target)
                 end,
             },
-			{
-                name = "Artifact of the Jaguar",
-                type = "Item",
-                load_cond = function(self)
-                    return mq.TLO.FindItem("=Artifact of the Jaguar")() and mq.TLO.Me.Level() >= 52 end,
-                cond = function(self, itemName, target)
-                    return Casting.GroupBuffItemCheck(itemName, target) and Casting.AddedBuffCheck(9975, target) --Panther Rk. II
-                end,
-            },
-			{
-                name = "Artifact of Savagery",
-                type = "Item",
-                load_cond = function(self)
-                    return mq.TLO.FindItem("=Artifact of Savagery")() and mq.TLO.Me.Level() >= 55 end,
-                cond = function(self, itemName, target)
-                    return Casting.GroupBuffItemCheck(itemName, target) --Panther Rk. II
-                end,
-            },
             {
                 name = "Artifact of Irionu",
                 type = "Item",
@@ -726,19 +702,15 @@ return {
                     return Casting.GroupBuffCheck(spell, target)
                 end,
             },
-        },
-		['CombatBuff']    = {
-		{
-                name = "Artifact of the Jaguar",
-                type = "Item",
-                load_cond = function(self)
-                    return mq.TLO.FindItem("=Artifact of the Jaguar")() and mq.TLO.Me.Level() >= 52
-                end,
-                cond = function(self, itemName, target)
-                    return Casting.GroupBuffItemCheck(itemName, target)
+			{
+                name = "HasteBuff",
+                type = "Spell",
+                cond = function(self, spell, target)
+                    if not Config:GetSetting('DoRunSpeed') then return false end
+                    return Casting.GroupBuffCheck(spell, target)
                 end,
             },
-		},
+        },
         ['PetSummon'] = {
             {
                 name = "Artifact of Razorclaw",
@@ -853,16 +825,6 @@ return {
                 type = "AA",
                 cond = function(self, aaName)
                     return Casting.PetBuffAACheck(aaName)
-                end,
-            },
-			{
-                name = "Artifact of the Jaguar",
-                type = "Item",
-                load_cond = function(self)
-                    return mq.TLO.FindItem("=Artifact of the Jaguar")() and mq.TLO.Me.Level() >= 52
-                end,
-                cond = function(self, itemName, target)
-                    return Casting.GroupBuffItemCheck(itemName, target) and Casting.AddedBuffCheck(9975, target) --Panther Rk. II
                 end,
             },
         },
@@ -1106,6 +1068,15 @@ return {
             Category = "Group",
             Index = 102,
             Tooltip = "Buff Group/Pet with Infusion of Spirit",
+            Default = false,
+        },
+		['DoHaste']             = {
+            DisplayName = "Use Haste",
+            Group = "Abilities",
+            Header = "Buffs",
+            Category = "Group",
+            Index = 104,
+            Tooltip = "Do Haste Spells/AAs",
             Default = false,
         },
         --Combat
